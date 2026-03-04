@@ -48,3 +48,26 @@ app.get("/", (req, res) => {
 });
 
 app.listen(process.env.PORT || 3000);
+app.post("/donate", async (req, res) => {
+  const { name, amount, message } = req.body;
+
+  if (!name || !amount) {
+    return res.status(400).json({ error: "Name and amount required" });
+  }
+
+  const { data, error } = await supabase
+    .from("donations")
+    .insert([
+      {
+        name,
+        amount,
+        message
+      }
+    ]);
+
+  if (error) {
+    return res.status(500).json({ error: error.message });
+  }
+
+  res.json({ success: true });
+});
